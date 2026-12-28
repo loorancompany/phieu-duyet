@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rH7AXwMUfyYbb+g44R4X03YbOLHd2aL50j5Lkct0eQA=' 'sha256-e5rIqZ5e0KIMCyqZzYFRJ/pVFVTata/WqSDUE4evTww='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f6e56"><title>Phiếu duyệt LOORAN</title><link rel="icon" href="data:,">
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rH7AXwMUfyYbb+g44R4X03YbOLHd2aL50j5Lkct0eQA=' 'sha256-PfyEjaRwP89/m+Sx+E+5do9cSG6bNLi9rpWp1uUjtoE='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f6e56"><title>Phiếu duyệt LOORAN</title><link rel="icon" href="data:,">
 <style>
 :root{--x:#0f6e56;--n:#f3f5f7;--c:#1f2933;--p:#5b6875;--v:#d8dee4}
 *{box-sizing:border-box}body{margin:0;background:var(--n);color:var(--c);font:15px/1.4 -apple-system,Roboto,"Segoe UI",Arial,sans-serif}
@@ -212,6 +212,7 @@ async function moPhieu(ma) {
   const l = lanVe, cu = JSON.stringify(s);
   goi('xem', ma).then(p => { if (JSON.stringify(p) === cu) return; if (s.dangGui) return; if (yen(l)) { if (dl.san[ma] === s) dl.san[ma] = p; const y = scrollY; vePhieu(p); scrollTo(0, y); } else Object.assign(s, p); }).catch(e => { if (lanVe === l && !ban && !$('.nen')) loiMay(e); });
 }
+const veGiaTri = (O, o, tep) => O.map(x => { const v = o[x.id]; return `<div style="margin-bottom:8px"><div class="phu">${esc(x.ten)}</div><div class="pre">${x.kieu === 'tep' ? (v || []).map(tep).join('') || '—' : x.kieu === 'ngay' ? ngay(v) || '—' : x.kieu === 'tien' && v ? tienChu(v) + ' đ' : esc(v) || '—'}</div></div>`; }).join('');
 const oTep = (p, ds) => ds.map(t => `<button class="tepn" data-i="${esc(t.id)}">${/image/.test(t.mime) ? '🖼' : '📄'} ${esc(t.ten)}</button>`).join('');
 function vePhieu(p, moi) {
   if (moi) nhoPhieu(p); /* kết quả vừa bấm: danh sách cập nhật ngay, không chờ tải lại */
@@ -226,7 +227,7 @@ function vePhieu(p, moi) {
     const ai = `${nay ? 'Đang chờ: ' : hong ? 'Từ chối: ' : ''}${esc(b.ai.join(b.tat ? ', ' : ' hoặc ') || (b.ql ? 'Chưa có quản lý, tự động qua' : 'Chưa có người, báo quản trị'))}${b.tat ? ' (tất cả cùng duyệt)' : ''}${i === p.i && p.da.length ? '<br>Đã duyệt: ' + esc(p.da.join(', ')) : ''}${b.khi ? '<br>Chỉ khi ' + esc(b.khi) : ''}`;
     return `<li class="${p.tt === 'tra_lai' ? '' : qua ? 'xong' : nay ? 'nay' : hong ? 'hong' : ''}">${esc(b.ten)}${b.k === 'cc' || (qua && coViec) ? '' : `<div class="phu">${ai}</div>`}${i === p.i ? themHt : ''}${viecO(i)}</li>`; }).join('');
   K.innerHTML = dauTrang(p.ma, true) + `<div class="the"><div class="h"><b style="font-size:16px">${esc(L.ten)}</b>${nhan(p)}</div>${dung ? `<div class="thu"><b>${esc(dung.ten)} – ${esc(dung.viec.toLowerCase())}</b><br> ${esc(dung.ghi)}</div>` : ''}<div class="phu">${esc(p.tenGui)}${p.vtGui ? ' – ' + esc(p.vtGui) : ''} · ${esc(p.phong)} · gửi ${ngay(p.tao)}</div></div>
-    <div class="the">${L.o.concat(L.o2.filter(x => p.o[x.id] && p.o[x.id].length)).map(x => { const v = p.o[x.id]; return `<div style="margin-bottom:8px"><div class="phu">${esc(x.ten)}</div><div class="pre">${x.kieu === 'tep' ? oTep(p, v || []) || '—' : x.kieu === 'ngay' ? ngay(v) || '—' : x.kieu === 'tien' && v ? tienChu(v) + ' đ' : esc(v) || '—'}</div></div>`; }).join('')}</div>
+    <div class="the">${veGiaTri(L.o.concat(L.o2.filter(x => p.o[x.id] && p.o[x.id].length)), p.o, t => oTep(p, [t]))}</div>
     <div class="muc">Tiến độ duyệt và bình luận</div><div class="the">${cacVong(L, L.buoc, vong)}</div>
     <div class="hang noin"${cg ? ' hidden' : ''}><button class="nut" data-v="binh_luan">Bình luận</button>${p.giuc || p.canThiep ? '<button class="nut" data-v="giuc">Nhắc duyệt</button>' : ''}${p.canThiep ? '<button class="nut" data-v="chuyen">Chuyển người (quản trị)</button>' : ''}${p.cuu ? '<button class="nut do2" data-v="thu_hoi">Thu hồi (quản trị)</button>' : ''}<button class="nut" id="in">In phiếu</button>${p.toiGui && (p.tt === 'tu_choi' || p.tt === 'thu_hoi') ? '<button class="nut" id="lai">Tạo lại phiếu</button>' : ''}</div>
     ${cg ? '' : p.thuHoi && (p.duyet || p.lam) ? '<div class="hang noin"><button class="nut do2" data-v="thu_hoi">Thu hồi phiếu</button></div>' : ''}` +
@@ -234,7 +235,7 @@ function vePhieu(p, moi) {
       : p.lam ? `<div class="thanh"><div>${p.toiGui ? '' : '<button class="nut" data-v="chuyen">Chuyển</button>'}<button class="nut chinh" data-v="xong">${esc(p.nut)}</button></div></div>`
         : p.thuHoi ? `<div class="thanh"><div><button class="nut" data-v="thu_hoi">Thu hồi</button>${p.suaDuoc ? '<button class="nut chinh" id="sua">Sửa và gửi lại</button>' : ''}</div></div>` : '');
   $$('[data-v]').forEach(b => b.onclick = () => hoi(p, b.dataset.v));
-  $$('.tepn[data-i]').forEach(b => b.onclick = () => lam(null, () => xemTep(p.ma, b.dataset.i)));
+  $$('.tepn[data-i]').forEach(b => b.onclick = () => xemTep(p, b.dataset.i)); taiTruoc(p);
   $$('[data-bo]').forEach(b => b.onclick = () => lam(null, async () => vePhieu(await goi('thaoTac', { ma: p.ma, pb: p.pb, viec: 'bo_them', ai: b.dataset.bo }), 1)));
   if ($('#in')) $('#in').onclick = () => print();
   const chep = moi => ({ rid: ma32(), loai: p.loai, ...(moi ? { mv: (dl.loai.find(x => x.ma === p.loai) || {}).pb } : { L: p.L }), o: JSON.parse(JSON.stringify(p.o)), ...(moi ? {} : { ma: p.ma, pb: p.pb, veLai: p.veLai }) });
@@ -262,19 +263,17 @@ function hoi(p, v) {
     const g = i => (n.querySelector(i) ? n.querySelector(i).value : ''), ghi = g('#ghi').trim();
     if ((v === 'tu_choi' || v === 'tra_ve') && !ghi) return bao('Cần ghi lý do.', true); if ((v === 'chuyen' || v === 'them') && !g('#ai')) return bao('Chọn một người.', true);
     const th = thieuO(khai, O.o); if (th) return bao(th, true);
-    /* bình luận, duyệt, xác nhận: đóng hộp ngay, hiện dòng "đang gửi…" trong bước, máy chủ ghi xong mới đổi thành đã duyệt. Lỗi thì mở lại đúng hộp cũ, còn nguyên chữ, tệp và mã chống trùng */
-    if (['binh_luan', 'duyet', 'xong'].includes(v)) return lam(e.target, async () => { await choTep([tep].concat(khai.filter(x => x.kieu === 'tep').map(x => O.o[x.id])), e.target);
-      const d = { rid, ma: p.ma, pb: p.pb, viec: v, ghi, tep, o: O.o, nhac: v === 'binh_luan' && g('#ai') ? [g('#ai')] : [] };
-      n.remove(); p.dangGui = { viec: { binh_luan: 'Bình luận', duyet: 'Duyệt', xong: 'Đã xử lý' }[v], ten: dl.toi.ten, ghi, tep: tep.map(x => x), cho: 1 }; soGui++; vePhieu(p); if ($('.vs.cho')) $('.vs.cho').scrollIntoView({ block: 'center' });
+    /* mọi thao tác: đóng hộp ngay, hiện dòng "đang gửi…" trong bước, máy chủ ghi xong mới đổi thành đã duyệt. Lỗi thì mở lại đúng hộp cũ, còn nguyên chữ, tệp và mã chống trùng */
+    lam(e.target, async () => { await choTep([tep].concat(khai.filter(x => x.kieu === 'tep').map(x => O.o[x.id])), e.target);
+      const d = { rid, ma: p.ma, pb: p.pb, viec: v, ghi, tep, o: O.o, ve: g('#ve'), ai: g('#ai'), luc: g('#luc'), nhac: v === 'binh_luan' && g('#ai') ? [g('#ai')] : [] };
+      n.remove(); p.dangGui = { viec: { binh_luan: 'Bình luận', duyet: 'Duyệt', xong: 'Đã xử lý', tu_choi: 'Từ chối', tra_ve: 'Trả về', chuyen: 'Chuyển người xử lý', them: 'Thêm người duyệt', thu_hoi: 'Thu hồi', giuc: 'Nhắc duyệt' }[v], ten: dl.toi.ten, ghi, tep: tep.map(x => x), cho: 1 }; soGui++; vePhieu(p); if ($('.vs.cho')) $('.vs.cho').scrollIntoView({ block: 'center' });
       guiNgam(p, d, C, n, () => { delete ghiDo[kDo]; }); });
-    lam(e.target, async () => { await choTep([tep].concat(khai.filter(x => x.kieu === 'tep').map(x => O.o[x.id])), e.target); let m; try { m = await goi('thaoTac', { rid, ma: p.ma, pb: p.pb, viec: v, ghi, tep, o: O.o, ve: g('#ve'), ai: g('#ai'), luc: g('#luc'), nhac: v === 'binh_luan' && g('#ai') ? [g('#ai')] : [] }); }
-      catch (l) { if (!/^(Error: )?CU$/.test(String((l && l.message) || l))) throw l; const k = await goi('xem', p.ma); if (!((v === 'xong' && k.lam) || (['duyet', 'tu_choi', 'tra_ve', 'them'].includes(v) && k.duyet) || (v === 'chuyen' && (k.duyet || k.lam || k.canThiep)) || (v === 'thu_hoi' && (k.thuHoi || k.cuu)) || v === 'giuc')) throw l; Object.assign(p, k); throw new Error('Phiếu vừa có cập nhật. Phần anh/chị viết vẫn còn, bấm lại một lần nữa.'); }
-      delete ghiDo[kDo]; dongHop(); baoTinNgam(); vePhieu(m, 1); bao('Đã xong: ' + C[2].toLowerCase()); });
   };
 }
 
 let soGui = 0; addEventListener('beforeunload', e => { if (soGui) { e.preventDefault(); e.returnValue = ''; } });
 const baoTinNgam = () => { may('guiTin').catch(() => { }); }; /* email / Chat gửi sau, không ai phải chờ */
+const conLam = (k, v) => (v === 'xong' ? !!k.lam : ['duyet', 'tu_choi', 'tra_ve', 'them'].includes(v) ? k.duyet : v === 'chuyen' ? k.duyet || k.lam || k.canThiep : v === 'thu_hoi' ? k.thuHoi || k.cuu : true); /* tải lại rồi còn quyền làm việc này không */
 async function guiNgam(p, d, C, n, xoa) {
   const l = lanVe; /* còn đứng ở phiếu này không */
   try {
@@ -286,22 +285,50 @@ async function guiNgam(p, d, C, n, xoa) {
     if (/PHIEN|KHONG-QUYEN/.test(s)) return loiMay(e);
     if (lanVe !== l || $('.nen')) return bao('Phiếu ' + p.ma + ' CHƯA ' + C[2].toLowerCase() + ' được, mở phiếu bấm lại. ' + (/^(Error: )?CU$/.test(s) ? 'Phiếu vừa có người xử lý.' : s), true);
     if (/^(Error: )?CU$/.test(s)) { try { Object.assign(p, await goi('xem', p.ma)); } catch (x) { } if (lanVe !== l || $('.nen')) return bao('Phiếu ' + p.ma + ' vừa có cập nhật, mở lại rồi bấm lại.', true);
-      vePhieu(p); if (d.viec === 'duyet' ? !p.duyet : d.viec === 'xong' && !p.lam) return bao('Phiếu vừa có người xử lý. Đã tải lại bản mới nhất.', true); }
+      vePhieu(p); if (!conLam(p, d.viec)) return bao('Phiếu vừa có người xử lý. Đã tải lại bản mới nhất.', true); }
     else vePhieu(p);
     soHop++; document.body.append(n); if (/^(Error: )?CU$/.test(s)) bao('Phiếu vừa có cập nhật. Phần anh/chị viết vẫn còn, bấm lại một lần nữa.', true); else loiMay(e);
   } finally { soGui--; }
 }
 const tepNho = {};
-async function xemTep(ma, id) {
-  const t = tepNho[id] = tepNho[id] || await goiM('layTep', ma, id), by = Uint8Array.from(atob(t.b64), c => c.charCodeAt(0)), u = URL.createObjectURL(new Blob([by], { type: t.mime }));
-  hop(`<h2>${esc(t.ten)}</h2>${/image/.test(t.mime) ? `<img class="xem" alt="Tệp đính kèm" src="${u}">` : ''}<div class="hang"><button class="nut huy">Đóng</button><a class="nut chinh" style="text-align:center;text-decoration:none" target="_blank" href="${u}" download="${esc(t.ten)}">Tải tệp về</a></div>`);
+
+const truoc = {}, tepCua = p => Object.values(p.o).filter(Array.isArray).flat().concat(p.su.flatMap(s => s.tep || [])).filter(t => t && t.id);
+function taiTruoc(p) {
+  const T = tepCua(p).filter(t => !truoc[t.id] && !anhNho[t.id]); if (!T.length) return;
+  const hua = may('xemTruoc', phien, p.ma).catch(() => may('xemTruoc', phien, p.ma)).then(k => T.forEach(t => truoc[t.id] = k[t.id] ? { src: 'data:' + k[t.id].mime + ';base64,' + k[t.id].b64 } : { khong: 1 }), () => T.forEach(t => delete truoc[t.id]));
+  T.forEach(t => truoc[t.id] = { hua });
+}
+async function xemTep(p, id) {
+  const t = tepCua(p).find(x => x.id === id); if (!t) return; const laAnh = /image/.test(t.mime);
+  const n = hop(`<h2 style="overflow-wrap:anywhere">${esc(t.ten)}</h2><div id="xemT"><p class="phu dang">Đang tải bản xem trước…</p></div><div class="hang"><button class="nut huy">Đóng</button><button class="nut chinh" id="taiVe">Tải về${t.co ? ' (' + (t.co < 1048576 ? Math.max(1, Math.round(t.co / 1024)) + ' KB' : (t.co / 1048576).toFixed(1).replace('.', ',') + ' MB') + ')' : ''}</button></div>`), o = n.querySelector('#xemT'), nut = n.querySelector('#taiVe');
+  nut.onclick = async () => { nut.disabled = true; nut.textContent = 'Đang tải tệp…'; try { const k = tepNho[id] = tepNho[id] || await goi('layTep', p.ma, id); if (!n.isConnected) return; const by = Uint8Array.from(atob(k.b64), c => c.charCodeAt(0)), a = document.createElement('a'); a.className = 'nut chinh'; a.style.cssText = 'text-align:center;text-decoration:none'; a.id = 'moTep'; a.target = '_blank'; a.href = URL.createObjectURL(new Blob([by], { type: k.mime })); a.download = t.ten; a.textContent = 'Lưu tệp'; nut.replaceWith(a); a.click(); } catch (e) { nut.disabled = false; nut.textContent = 'Tải lại'; loiMay(e); } };
+  const hien = src => { o.innerHTML = `<img class="xem" alt="Xem trước ${esc(t.ten)}" src="${src}">${laAnh ? '' : '<p class="phu">Xem trước trang đầu. Bấm Tải về để xem đủ.</p>'}`; };
+  if (anhNho[id]) return hien(anhNho[id]);
+  if (!truoc[id]) taiTruoc(p); if (truoc[id] && truoc[id].hua) await truoc[id].hua; if (!n.isConnected) return;
+  if (truoc[id] && truoc[id].src) hien(truoc[id].src); else o.innerHTML = '<p class="phu">Tệp này chưa có bản xem trước. Bấm Tải về để xem.</p>';
 }
 
 
 
 const nhapKhoa = () => 'pd_nhap_' + khongDau(dl.toi.ten).replace(/\W+/g, '_');
-let henNhap = 0; function giuNhap() { clearTimeout(henNhap); henNhap = setTimeout(() => { if (nhap && nhap.sua && dl) try { const o = {}; Object.keys(nhap.o).forEach(k => { const v = nhap.o[k]; o[k] = Array.isArray(v) ? v.filter(t => t.id).map(t => ({ id: t.id, ten: t.ten, mime: t.mime, co: t.co })) : v; }); kho.ghi(nhapKhoa(), JSON.stringify({ luc: Date.now(), n: { rid: nhap.rid, loai: nhap.loai, mv: nhap.mv, ma: nhap.ma, pb: nhap.pb, L: nhap.L, veLai: nhap.veLai, o } })); } catch (e) { } }, 400); }
-function docNhap() { try { const x = JSON.parse(kho.doc(nhapKhoa()) || 'null'); if (!x || Date.now() - x.luc > 6048e5) return null; if (x.n.ma ? !dl.ds.some(p => p.ma === x.n.ma && p.tt === 'tra_lai') : !dl.loai.some(l => l.ma === x.n.loai && l.pb === x.n.mv && !l.chiXem)) return null; return x.n; } catch (e) { return null; } }
+let henNhap = 0; function giuNhap() { clearTimeout(henNhap); henNhap = setTimeout(() => { if (nhap && nhap.sua && dl) luuNhap(nhap); }, 400); }
+function luuNhap(N) { try { const o = {}; Object.keys(N.o).forEach(k => { const v = N.o[k]; o[k] = Array.isArray(v) ? v.filter(t => t.id).map(t => ({ id: t.id, ten: t.ten, mime: t.mime, co: t.co })) : v; }); kho.ghi(nhapKhoa(), JSON.stringify({ luc: Date.now(), n: { rid: N.rid, loai: N.loai, mv: N.mv, ma: N.ma, pb: N.pb, L: N.L, veLai: N.veLai, o } })); } catch (e) { } }
+let ridGui = ''; /* phiếu đang gửi ngầm: chưa mời "viết tiếp" */
+
+async function guiPhieu(N, L) {
+  clearTimeout(henNhap); luuNhap(N); ridGui = N.rid; nhap = null; moLai = null; soGui++;
+  K.innerHTML = dauTrang(N.ma ? 'Gửi lại ' + N.ma : 'Gửi phiếu', true) + `<div class="the"><b>${esc(L.ten)}</b><div class="vs cho"><span class="dang">Đang gửi phiếu…</span><div class="phu">Có thể bấm ‹ để làm việc khác, đừng đóng trang.</div></div></div><div class="the">${veGiaTri(L.o, N.o, t => `<span class="tepn" style="display:inline-block">${/image/.test(t.mime) ? '🖼' : '📄'} ${esc(t.ten)}</span>`)}</div>`; scrollTo(0, 0); ganDau(); const l = lanVe;
+  const xoaCu = () => { try { if (JSON.parse(kho.doc(nhapKhoa()) || '{}').n.rid === N.rid) kho.ghi(nhapKhoa(), ''); } catch (e) { } };
+  try {
+    const p = await goi('gui', { rid: N.rid, loai: N.loai, mv: N.mv, ma: N.ma, pb: N.pb, o: N.o }); ridGui = ''; xoaCu(); baoTinNgam(); nhoPhieu(p);
+    if (lanVe === l) vePhieu(p); else if ($('#tao') && yen(lanVe)) { const y = scrollY; veDs(); scrollTo(0, y); } bao('Đã gửi phiếu ' + p.ma);
+  } catch (e) {
+    ridGui = ''; const s = String((e && e.message) || e); if (/PHIEN|KHONG-QUYEN/.test(s)) return loiMay(e);
+    if (lanVe === l) { nhap = N; N.sua = 1; veNhap(); if (/^(Error: )?CU$/.test(s) && N.ma) moLai = () => { nhap = null; if (dl.san) delete dl.san[N.ma]; return moPhieu(N.ma); }; return loiMay(e); }
+    if ($('#tao') && yen(lanVe)) veDs(); bao('Phiếu vừa rồi CHƯA gửi được. Về trang chính bấm viết tiếp rồi gửi lại. ' + (MANG.test(s) ? '' : s), true);
+  } finally { soGui--; }
+}
+function docNhap() { try { const x = JSON.parse(kho.doc(nhapKhoa()) || 'null'); if (!x || Date.now() - x.luc > 6048e5 || x.n.rid === ridGui) return null; if (x.n.ma ? !dl.ds.some(p => p.ma === x.n.ma && p.tt === 'tra_lai') : !dl.loai.some(l => l.ma === x.n.loai && l.pb === x.n.mv && !l.chiXem)) return null; return x.n; } catch (e) { return null; } }
 function xoaNhap() { clearTimeout(henNhap); if (dl) kho.ghi(nhapKhoa(), ''); }
 const anhNho = {}; /* ảnh vừa đính trong lượt này, để hiện hình nhỏ */
 function veTep(cho, ds) {
@@ -350,7 +377,7 @@ function veNhap() {
     <div class="thanh"><div><button class="nut chinh" id="gui">${N.ma ? 'Gửi lại' : 'Gửi duyệt'}</button></div></div>`;
   if (lu) { N.doi = () => veDuong($('#duong'), L, lu, N.o); N.doi(); }
   if (L.chiXem) { $('#oNhap').innerHTML = '<div class="thu" style="margin-top:8px"><b>Mẫu này đang tắt, chỉ để xem.</b> Muốn dùng thì bật ở Quản lý mẫu phiếu.</div><div class="muc">Người gửi điền</div><div class="the">' + L.o.map(x => `<div>${esc(x.ten)}${x.bat ? ' <span style="color:#a32720">*</span>' : ''}</div>`).join('') + '</div>'; $('.thanh').remove(); scrollTo(0, 0); return ganDau(); }
-  veO($('#oNhap'), L.o, N); $('#gui').onclick = e => { const th = thieuO(L.o, N.o); if (th) return bao(th, true); lam(e.target, async () => { await choTep(L.o.filter(x => x.kieu === 'tep').map(x => N.o[x.id] || []), e.target); const p = await goi('gui', { rid: N.rid, loai: N.loai, mv: N.mv, ma: N.ma, pb: N.pb, o: N.o }); xoaNhap(); nhap = null; baoTinNgam(); vePhieu(p, 1); bao('Đã gửi phiếu ' + p.ma); }); }; scrollTo(0, 0); ganDau();
+  veO($('#oNhap'), L.o, N); $('#gui').onclick = e => { const th = thieuO(L.o, N.o); if (th) return bao(th, true); lam(e.target, async () => { await choTep(L.o.filter(x => x.kieu === 'tep').map(x => N.o[x.id] || []), e.target); guiPhieu(N, L); }); }; scrollTo(0, 0); ganDau();
 }
 
 let Q = null, locQ = { t: '', n: 'het' };
